@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Our Corner"/>
+<meta name="theme-color" content="#0D0B14"/>
+<title>Our Corner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset & base ─────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D0B14;
+  --s1:#161320;
+  --s2:#1E1B2E;
+  --s3:#262339;
+  --border:#2D2A40;
+  --rose:#E49EA0;
+  --blush:#F0C4C6;
+  --gold:#C9943A;
+  --goldl:#E8B86D;
+  --cream:#F2EDE6;
+  --muted:#6E6A85;
+  --mutedl:#9691AE;
+  --white:#FAFAFE;
+  --r-sm:10px;--r-md:16px;--r-lg:22px;--r-xl:28px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html{background:var(--bg);color:var(--white);font-family:'Inter',sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;overflow-x:hidden}
+button{cursor:pointer;font-family:'Inter',sans-serif;border:none;background:none}
+input,textarea{font-family:'Inter',sans-serif;outline:none;color:var(--white)}
+textarea{resize:none}
+img{display:block;max-width:100%}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ── Animations ───────────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes waveform{0%,100%{height:4px}50%{height:16px}}
+@keyframes slideUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ── Utility ──────────────────────────────────── */
+.fade-up{animation:fadeUp .45s cubic-bezier(.22,1,.36,1) both}
+.fade-in{animation:fadeIn .3s ease both}
+.float{animation:float 5s ease-in-out infinite}
+.serif{font-family:'Cormorant Garamond',serif}
+
+/* ── Ambient glow ─────────────────────────────── */
+#glow{
+  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+}
+#glow::before{
+  content:'';position:absolute;top:-30%;left:30%;width:60vw;height:60vw;border-radius:50%;
+  background:radial-gradient(circle,rgba(228,158,160,.07) 0%,transparent 70%);
+}
+#glow::after{
+  content:'';position:absolute;bottom:-20%;right:20%;width:50vw;height:50vw;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,148,58,.05) 0%,transparent 70%);
+}
+
+/* ── App shell ────────────────────────────────── */
+#app{position:relative;z-index:1;min-height:100dvh}
+
+/* ── Screen system ────────────────────────────── */
+.screen{display:none;min-height:100dvh}
+.screen.active{display:block}
+
+/* ══════════════════════════════════════════════
+   LOGIN
+══════════════════════════════════════════════ */
+#login-screen{
+  display:none;align-items:center;justify-content:center;
+  min-height:100dvh;padding:24px;
+}
+#login-screen.active{display:flex}
+.login-card{
+  width:100%;max-width:380px;
+  animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both;
+}
+.login-hero{text-align:center;margin-bottom:40px}
+.login-moon{
+  font-size:56px;display:block;margin-bottom:16px;
+  animation:float 5s ease-in-out infinite;
+}
+.login-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:38px;font-weight:300;letter-spacing:.02em;
+  color:var(--white);margin-bottom:6px;
+}
+.login-sub{color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.login-box{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r-xl);padding:32px 28px;
+}
+.field{margin-bottom:20px}
+.field:last-of-type{margin-bottom:28px}
+.field label{
+  display:block;font-size:11px;color:var(--muted);
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;
+}
+.field input{
+  width:100%;background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:14px 16px;font-size:15px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.field input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(228,158,160,.12)}
+.login-err{
+  color:#e07070;font-size:13px;margin-bottom:16px;
+  padding:10px 14px;background:rgba(224,112,112,.1);
+  border-radius:var(--r-sm);border:1px solid rgba(224,112,112,.2);
+}
+.btn-primary{
+  width:100%;padding:15px;border-radius:var(--r-md);
+  background:linear-gradient(135deg,var(--rose),var(--gold));
+  color:#0D0B14;font-size:15px;font-weight:600;letter-spacing:.02em;
+  transition:opacity .2s,transform .1s;
+}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{opacity:.5;cursor:default}
+.login-hint{
+  text-align:center;margin-top:20px;
+  font-size:12px;color:var(--muted);line-height:1.7;
+}
+.login-hint span{color:var(--mutedl)}
+
+/* ══════════════════════════════════════════════
+   MAIN APP
+══════════════════════════════════════════════ */
+#main-screen{display:none}
+#main-screen.active{display:block}
+
+/* Header */
+.app-header{
+  position:sticky;top:0;z-index:50;
+  padding:max(20px,env(safe-area-inset-top)) 20px 0;
+  background:linear-gradient(var(--bg) 60%, transparent);
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:0}
+.header-brand{display:flex;align-items:center;gap:10px}
+.brand-icon{font-size:22px}
+.brand-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:24px;font-weight:300;color:var(--white);
+}
+.brand-name span{color:var(--rose)}
+.header-right{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--rose),var(--gold));
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:600;color:#0D0B14;flex-shrink:0;
+}
+.btn-logout{
+  font-size:12px;color:var(--muted);padding:4px 8px;
+  border-radius:6px;transition:color .2s;
+}
+.btn-logout:hover{color:var(--rose)}
+
+.divider{
+  display:flex;align-items:center;gap:10px;
+  margin:14px 0 16px;
+}
+.divider::before,.divider::after{
+  content:'';flex:1;height:1px;background:var(--border);
+}
+.divider-heart{color:var(--rose);font-size:12px}
+
+.section-header{margin-bottom:20px}
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:400;color:var(--cream);
+}
+.section-sub{font-size:13px;color:var(--muted);margin-top:3px}
+
+/* Main content */
+.app-content{
+  padding:0 20px calc(80px + var(--safe-bottom));
+  max-width:600px;margin:0 auto;
+}
+
+/* Bottom Nav */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:rgba(22,19,32,.95);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-around;align-items:stretch;
+  padding-bottom:max(10px,var(--safe-bottom));
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;gap:3px;
+  padding:10px 8px 4px;
+  color:var(--muted);transition:color .2s;
+  position:relative;
+}
+.nav-btn.active{color:var(--rose)}
+.nav-btn::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:0;height:2px;background:var(--rose);border-radius:0 0 2px 2px;
+  transition:width .25s;
+}
+.nav-btn.active::before{width:28px}
+.nav-icon{font-size:22px;transition:transform .2s}
+.nav-btn.active .nav-icon{transform:scale(1.15)}
+.nav-label{font-size:11px;letter-spacing:.02em}
+
+/* Tabs (sub-navigation) */
+.tabs{display:flex;gap:8px;margin-bottom:22px}
+.tab{
+  flex:1;padding:10px 8px;border-radius:var(--r-sm);
+  border:1px solid var(--border);
+  background:transparent;color:var(--muted);
+  font-size:13px;font-weight:500;transition:all .2s;
+}
+.tab.active{
+  border-color:rgba(228,158,160,.5);
+  background:rgba(228,158,160,.1);
+  color:var(--rose);
+}
+
+/* Cards */
+.card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:20px;
+  margin-bottom:14px;
+  animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both;
+}
+.card-accent-rose{border-left:3px solid var(--rose)}
+.card-accent-gold{border-left:3px solid var(--gold)}
+
+/* Note card */
+.note-meta{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.note-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--rose),var(--gold));
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;color:#0D0B14;flex-shrink:0;
+}
+.note-who{font-size:12px;color:var(--muted)}
+.note-when{font-size:11px;color:var(--muted);margin-top:1px}
+.note-body{
+  font-family:'Cormorant Garamond',serif;
+  font-size:17px;line-height:1.7;color:var(--cream);
+  font-style:italic;
+}
+
+/* Write note */
+.write-box{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:24px;
+}
+.write-prompt{
+  font-family:'Cormorant Garamond',serif;
+  font-size:19px;font-style:italic;color:var(--cream);
+  margin-bottom:18px;line-height:1.5;
+}
+.write-area{
+  width:100%;background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:16px;
+  font-size:15px;line-height:1.7;color:var(--white);
+  transition:border-color .2s;min-height:130px;
+}
+.write-area:focus{border-color:var(--rose)}
+.write-hint{
+  font-size:12px;color:var(--muted);margin-top:10px;
+  display:flex;justify-content:flex-end;
+}
+.btn-send{
+  margin-top:16px;width:100%;padding:14px;
+  border-radius:var(--r-md);
+  background:linear-gradient(135deg,var(--rose),var(--gold));
+  color:#0D0B14;font-size:15px;font-weight:600;
+  transition:opacity .2s,transform .1s;
+}
+.btn-send:active{transform:scale(.98)}
+.btn-send:disabled{opacity:.4;cursor:default}
+
+/* Gallery */
+.gallery-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  margin-bottom:14px;
+}
+.gallery-item{
+  border-radius:var(--r-md);overflow:hidden;
+  aspect-ratio:1;position:relative;cursor:pointer;
+  border:1px solid var(--border);
+  animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both;
+  transition:transform .2s;
+}
+.gallery-item:active{transform:scale(.97)}
+.gallery-item img,.gallery-item video{
+  width:100%;height:100%;object-fit:cover;
+}
+.gallery-caption{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:24px 10px 10px;
+  background:linear-gradient(transparent,rgba(13,11,20,.8));
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;font-style:italic;color:var(--cream);
+}
+.gallery-add{
+  aspect-ratio:1;border-radius:var(--r-md);
+  border:2px dashed var(--border);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;
+  color:var(--muted);transition:all .2s;cursor:pointer;
+  background:none;
+}
+.gallery-add:hover,.gallery-add:focus{border-color:var(--rose);color:var(--rose)}
+.gallery-add-icon{font-size:26px}
+.gallery-add-label{font-size:12px}
+
+/* Lightbox */
+.lightbox{
+  position:fixed;inset:0;background:rgba(0,0,0,.9);
+  z-index:300;display:flex;align-items:center;justify-content:center;
+  padding:20px;animation:fadeIn .2s ease;
+}
+.lightbox-inner{
+  max-width:500px;width:100%;border-radius:var(--r-lg);overflow:hidden;
+  animation:fadeUp .3s cubic-bezier(.22,1,.36,1);
+}
+.lightbox-inner img,.lightbox-inner video{width:100%;display:block;max-height:70vh;object-fit:contain}
+.lightbox-bar{
+  background:var(--s1);padding:14px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.lightbox-cap{
+  font-family:'Cormorant Garamond',serif;
+  font-size:16px;font-style:italic;color:var(--cream);
+}
+.lightbox-close{
+  font-size:22px;color:var(--muted);padding:4px;transition:color .2s;
+}
+.lightbox-close:hover{color:var(--rose)}
+
+/* Surprises */
+.surprise-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r-lg);overflow:hidden;margin-bottom:14px;
+  transition:border-color .3s;
+  animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both;
+}
+.surprise-card.unlocked{border-color:rgba(228,158,160,.35)}
+.surprise-top{
+  padding:18px 20px;display:flex;
+  align-items:center;gap:14px;
+}
+.surprise-emoji{font-size:34px;flex-shrink:0}
+.surprise-info{flex:1;min-width:0}
+.surprise-label{
+  font-family:'Cormorant Garamond',serif;
+  font-size:17px;color:var(--cream);
+}
+.surprise-date{font-size:12px;color:var(--muted);margin-top:3px}
+.btn-open{
+  background:rgba(228,158,160,.15);border:1px solid rgba(228,158,160,.4);
+  border-radius:var(--r-sm);padding:8px 14px;
+  color:var(--rose);font-size:13px;font-weight:500;
+  flex-shrink:0;transition:all .2s;
+}
+.btn-open:hover{background:rgba(228,158,160,.25)}
+.lock-icon{font-size:22px;color:var(--border);flex-shrink:0}
+.surprise-body{
+  border-top:1px solid var(--border);
+  padding:18px 20px;
+  background:rgba(228,158,160,.04);
+  animation:fadeUp .3s ease;
+}
+.surprise-msg{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;font-style:italic;
+  color:var(--cream);line-height:1.75;
+}
+.surprise-add{
+  background:var(--s1);border:1px dashed var(--border);
+  border-radius:var(--r-lg);padding:20px;margin-top:4px;
+  cursor:pointer;transition:border-color .2s;
+}
+.surprise-add:hover{border-color:var(--rose)}
+
+/* Surprise form */
+.surprise-form{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:24px;margin-bottom:14px;
+  animation:fadeUp .35s ease;
+}
+.form-row{margin-bottom:16px}
+.form-label{
+  display:block;font-size:11px;color:var(--muted);
+  letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px;
+}
+.form-input{
+  width:100%;background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:12px 14px;font-size:14px;
+  transition:border-color .2s;
+}
+.form-input:focus{border-color:var(--rose)}
+.emoji-grid{display:flex;gap:10px;flex-wrap:wrap}
+.emoji-opt{
+  font-size:26px;padding:8px;border-radius:var(--r-sm);
+  border:2px solid transparent;transition:all .15s;cursor:pointer;
+  background:var(--s2);
+}
+.emoji-opt.sel{border-color:var(--rose);background:rgba(228,158,160,.15)}
+
+/* Voice notes */
+.voice-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:16px 18px;
+  display:flex;align-items:center;gap:14px;margin-bottom:12px;
+  animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both;
+}
+.play-btn{
+  width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;transition:all .2s;
+  background:rgba(201,148,58,.15);color:var(--gold);
+}
+.play-btn.playing{background:rgba(228,158,160,.2);color:var(--rose)}
+.voice-info{flex:1;min-width:0}
+.voice-label{
+  font-size:14px;color:var(--cream);margin-bottom:6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.waveform{
+  display:flex;align-items:center;gap:2px;height:18px;margin-bottom:6px;
+}
+.wave-bar{
+  width:3px;border-radius:2px;
+  background:var(--border);transition:background .2s;
+}
+.voice-card.playing .wave-bar{
+  background:var(--rose);
+}
+.voice-card.playing .wave-bar:nth-child(1){animation:waveform .7s .0s ease-in-out infinite}
+.voice-card.playing .wave-bar:nth-child(2){animation:waveform .7s .1s ease-in-out infinite}
+.voice-card.playing .wave-bar:nth-child(3){animation:waveform .7s .05s ease-in-out infinite}
+.voice-card.playing .wave-bar:nth-child(4){animation:waveform .7s .15s ease-in-out infinite}
+.voice-card.playing .wave-bar:nth-child(5){animation:waveform .7s .08s ease-in-out infinite}
+.voice-card.playing .wave-bar:nth-child(6){animation:waveform .7s .12s ease-in-out infinite}
+.voice-card.playing .wave-bar:nth-child(7){animation:waveform .7s .03s ease-in-out infinite}
+.voice-card.playing .wave-bar:nth-child(8){animation:waveform .7s .18s ease-in-out infinite}
+.voice-meta{font-size:11px;color:var(--muted)}
+.btn-upload{
+  width:100%;padding:14px;border-radius:var(--r-md);
+  border:1px dashed var(--border);background:none;
+  color:var(--muted);font-size:14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .2s;margin-top:4px;
+}
+.btn-upload:hover{border-color:var(--rose);color:var(--rose)}
+.btn-upload-icon{font-size:18px}
+
+/* Empty states */
+.empty{
+  text-align:center;padding:48px 20px;
+  animation:fadeIn .4s ease;
+}
+.empty-icon{font-size:44px;margin-bottom:16px;opacity:.5}
+.empty-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;color:var(--cream);margin-bottom:8px;
+}
+.empty-sub{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:calc(80px + var(--safe-bottom) + 12px);
+  left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:12px 20px;
+  font-size:14px;color:var(--cream);
+  white-space:nowrap;z-index:400;
+  opacity:0;pointer-events:none;transition:all .3s;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Modal (add surprise) */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);
+  z-index:200;display:none;align-items:flex-end;
+  animation:fadeIn .2s ease;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  width:100%;max-width:600px;margin:0 auto;
+  background:var(--s1);border-radius:var(--r-xl) var(--r-xl) 0 0;
+  border:1px solid var(--border);border-bottom:none;
+  padding:28px 24px calc(24px + var(--safe-bottom));
+  animation:slideUp .35s cubic-bezier(.22,1,.36,1);
+  max-height:90dvh;overflow-y:auto;
+}
+.modal-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;margin-bottom:22px;color:var(--cream);
+}
+.modal-actions{display:flex;gap:10px;margin-top:6px}
+.btn-cancel{
+  flex:1;padding:13px;border-radius:var(--r-md);
+  border:1px solid var(--border);color:var(--muted);font-size:14px;
+  transition:all .2s;
+}
+.btn-cancel:hover{border-color:var(--rose);color:var(--rose)}
+.btn-save{
+  flex:2;padding:13px;border-radius:var(--r-md);
+  background:linear-gradient(135deg,var(--rose),var(--gold));
+  color:#0D0B14;font-size:14px;font-weight:600;
+}
+
+/* Spinner */
+.spinner{
+  width:20px;height:20px;border:2px solid transparent;
+  border-top-color:var(--rose);border-radius:50%;
+  animation:spin .6s linear infinite;display:inline-block;
+}
+
+/* ── Responsive ────────────────────────────────── */
+@media(max-width:380px){
+  .login-title{font-size:32px}
+  .gallery-grid{gap:8px}
+}
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<div id="app">
+
+<!-- ══ LOGIN ══════════════════════════════════════ -->
+<div id="login-screen" class="screen active">
+  <div class="login-card">
+    <div class="login-hero">
+      <span class="login-moon">🌙</span>
+      <h1 class="login-title">Our Corner</h1>
+      <p class="login-sub">A private space, just for us</p>
+    </div>
+    <div class="login-box">
+      <div class="field">
+        <label>Email</label>
+        <input id="login-email" type="email" placeholder="you@ourcorner.app" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <div id="login-err" class="login-err" style="display:none"></div>
+      <button class="btn-primary" id="login-btn" onclick="doLogin()">Enter Our Corner ♥</button>
+      <p class="login-hint">
+        Demo accounts:<br/>
+        <span>me@ourcorner.app</span> or <span>her@ourcorner.app</span><br/>
+        Password: <span>together</span>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ════════════════════════════════════════ -->
+<div id="main-screen" class="screen">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="header-brand">
+        <span class="brand-icon">🌙</span>
+        <span class="brand-name">Our Corner <span>♥</span></span>
+      </div>
+      <div class="header-right">
+        <div class="avatar" id="user-avatar">Y</div>
+        <button class="btn-logout" onclick="doLogout()">Leave</button>
+      </div>
+    </div>
+    <div class="divider"><span class="divider-heart">♥</span></div>
+    <div class="section-header">
+      <h2 class="section-title serif" id="section-title">Message Wall</h2>
+      <p class="section-sub" id="section-sub">Leave notes for each other</p>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="app-content" id="app-content"></main>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="wall" onclick="switchTab('wall',this)">
+      <span class="nav-icon">✉️</span>
+      <span class="nav-label">Notes</span>
+    </button>
+    <button class="nav-btn" data-tab="gallery" onclick="switchTab('gallery',this)">
+      <span class="nav-icon">📷</span>
+      <span class="nav-label">Gallery</span>
+    </button>
+    <button class="nav-btn" data-tab="surprise" onclick="switchTab('surprise',this)">
+      <span class="nav-icon">🎁</span>
+      <span class="nav-label">Surprises</span>
+    </button>
+    <button class="nav-btn" data-tab="voice" onclick="switchTab('voice',this)">
+      <span class="nav-icon">🎙️</span>
+      <span class="nav-label">Voices</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Surprise modal -->
+<div class="modal-overlay" id="surprise-modal" onclick="closeSurpriseModal(event)">
+  <div class="modal">
+    <h3 class="modal-title">Add a Surprise Letter</h3>
+    <div class="form-row">
+      <label class="form-label">Choose a moment</label>
+      <div class="emoji-grid" id="emoji-grid">
+        <button class="emoji-opt sel" data-emoji="❤️" onclick="selectEmoji(this)">❤️</button>
+        <button class="emoji-opt" data-emoji="😊" onclick="selectEmoji(this)">😊</button>
+        <button class="emoji-opt" data-emoji="🌙" onclick="selectEmoji(this)">🌙</button>
+        <button class="emoji-opt" data-emoji="☕" onclick="selectEmoji(this)">☕</button>
+        <button class="emoji-opt" data-emoji="🌸" onclick="selectEmoji(this)">🌸</button>
+        <button class="emoji-opt" data-emoji="✨" onclick="selectEmoji(this)">✨</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Label (e.g. "Open When You Miss Me")</label>
+      <input class="form-input" id="surprise-label-inp" placeholder="Open when…" type="text"/>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Your message</label>
+      <textarea class="form-input write-area" id="surprise-msg-inp" rows="5" placeholder="Write something heartfelt…"></textarea>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Unlock date</label>
+      <input class="form-input" id="surprise-date-inp" type="date"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeSurpriseModal()">Cancel</button>
+      <button class="btn-save" onclick="saveSurprise()">Save Letter ♥</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="gallery-file" accept="image/*,video/*" style="display:none" onchange="handleGalleryFile(this)"/>
+<input type="file" id="voice-file" accept="audio/*" style="display:none" onchange="handleVoiceFile(this)"/>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  STATE & STORAGE
+// ═══════════════════════════════════════════════════
+const USERS = [
+  { email: 'me@ourcorner.app',  password: 'together', name: 'You',  initials: 'Y' },
+  { email: 'her@ourcorner.app', password: 'together', name: 'Her',  initials: 'H' },
+];
+
+let currentUser = null;
+let currentTab  = 'wall';
+let noteView    = 'read';
+let playingVoice = null;
+let playingAudio = null;
+let selectedEmoji = '❤️';
+
+function ls(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch { return fallback; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+// Seed data if first run
+function seedIfEmpty() {
+  if (!ls('oc_notes', null)) {
+    lsSet('oc_notes', [
+      { id: 1, message: "I saw the moon tonight and thought of you. 🌙", from: 'her', name: 'Her', initials: 'H', date: '2026-06-10' },
+      { id: 2, message: "You make ordinary days feel like little adventures.", from: 'me', name: 'You', initials: 'Y', date: '2026-06-11' },
+      { id: 3, message: "Thinking of you across all this distance. ❤️", from: 'her', name: 'Her', initials: 'H', date: '2026-06-12' },
+    ]);
+  }
+  if (!ls('oc_surprises', null)) {
+    lsSet('oc_surprises', [
+      { id: 1, emoji: '❤️', label: 'Open When You Miss Me', message: "I'm right here, even when distance says otherwise. Miss you too. ❤️", unlockDate: '2026-06-13' },
+      { id: 2, emoji: '😊', label: 'Open When You Need Motivation', message: "You are loved more than words can say. Keep going — I believe in you with everything.", unlockDate: '2026-06-14' },
+      { id: 3, emoji: '🌙', label: 'Open Before Sleeping', message: "Close your eyes. Think of our favourite memory together. Sleep well, my love. 🌙", unlockDate: '2026-06-15' },
+      { id: 4, emoji: '☕', label: 'Open During Tea Break', message: "This moment is yours. Enjoy every sip. You've earned this quiet. ☕", unlockDate: '2026-06-16' },
+    ]);
+  }
+  if (!ls('oc_voices', null)) {
+    lsSet('oc_voices', [
+      { id: 1, label: 'Good night, my love', from: 'Her', duration: '0:14', date: 'Jun 12', dataUrl: null },
+      { id: 2, label: 'Something I\'ve been meaning to say', from: 'You', duration: '1:02', date: 'Jun 11', dataUrl: null },
+    ]);
+  }
+  if (!ls('oc_gallery', null)) {
+    lsSet('oc_gallery', [
+      { id: 1, type: 'photo', caption: 'Our kind of evening', dataUrl: 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=600&q=80', remote: true },
+      { id: 2, type: 'photo', caption: 'This reminded me of you', dataUrl: 'https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=600&q=80', remote: true },
+      { id: 3, type: 'photo', caption: 'Someday, together 🌅', dataUrl: 'https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?w=600&q=80', remote: true },
+    ]);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════════
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('login-password').value;
+  const btn   = document.getElementById('login-btn');
+  const err   = document.getElementById('login-err');
+
+  err.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'Opening the door…';
+
+  setTimeout(() => {
+    const user = USERS.find(u => u.email === email && u.password === pass);
+    if (user) {
+      currentUser = user;
+      lsSet('oc_session', user.email);
+      showMain();
+    } else {
+      err.textContent = 'Wrong email or password. Try again.';
+      err.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Enter Our Corner ♥';
+    }
+  }, 600);
+}
+
+function doLogout() {
+  currentUser = null;
+  localStorage.removeItem('oc_session');
+  if (playingAudio) { playingAudio.pause(); playingAudio = null; }
+  document.getElementById('main-screen').classList.remove('active');
+  document.getElementById('login-screen').classList.add('active');
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-err').style.display = 'none';
+  document.getElementById('login-btn').disabled = false;
+  document.getElementById('login-btn').textContent = 'Enter Our Corner ♥';
+}
+
+function showMain() {
+  document.getElementById('login-screen').classList.remove('active');
+  document.getElementById('main-screen').classList.add('active');
+  document.getElementById('user-avatar').textContent = currentUser.initials;
+  seedIfEmpty();
+  switchTab('wall', document.querySelector('.nav-btn[data-tab="wall"]'));
+}
+
+// Auto-restore session
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = ls('oc_session', null);
+  if (saved) {
+    const user = USERS.find(u => u.email === saved);
+    if (user) { currentUser = user; showMain(); return; }
+  }
+  // pre-fill for demo
+  document.getElementById('login-email').value = 'me@ourcorner.app';
+  document.getElementById('login-password').value = 'together';
+  // Enter on password
+  document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('login-email').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+});
+
+// ═══════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════
+const TABS = {
+  wall:     { title: 'Message Wall',     sub: 'Leave notes for each other' },
+  gallery:  { title: 'Memory Gallery',   sub: 'Photos & moments we\'ve saved' },
+  surprise: { title: 'Daily Surprises',  sub: 'Letters waiting to be opened' },
+  voice:    { title: 'Voice Notes',      sub: 'Hear each other anytime' },
+};
+
+function switchTab(tab, btn) {
+  currentTab = tab;
+  noteView = 'read';
+  if (playingAudio) { playingAudio.pause(); playingAudio = null; playingVoice = null; }
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('section-title').textContent = TABS[tab].title;
+  document.getElementById('section-sub').textContent   = TABS[tab].sub;
+  renderTab(tab);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderTab(tab) {
+  const c = document.getElementById('app-content');
+  c.innerHTML = '';
+  if (tab === 'wall')     renderWall(c);
+  if (tab === 'gallery')  renderGallery(c);
+  if (tab === 'surprise') renderSurprise(c);
+  if (tab === 'voice')    renderVoice(c);
+}
+
+// ═══════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ═══════════════════════════════════════════════════
+//  WALL
+// ═══════════════════════════════════════════════════
+function renderWall(c) {
+  // Tabs
+  const tabs = document.createElement('div');
+  tabs.className = 'tabs';
+  tabs.innerHTML = `
+    <button class="tab ${noteView==='read'?'active':''}" onclick="setNoteView('read')">📬 Read Notes</button>
+    <button class="tab ${noteView==='write'?'active':''}" onclick="setNoteView('write')">✍️ Leave a Note</button>
+  `;
+  c.appendChild(tabs);
+
+  if (noteView === 'write') {
+    const box = document.createElement('div');
+    box.className = 'write-box fade-up';
+    box.innerHTML = `
+      <p class="write-prompt serif">"What's on your heart right now?"</p>
+      <textarea class="write-area" id="note-text" placeholder="Write something for her to find…" rows="6"></textarea>
+      <div class="write-hint"><span id="char-count">0 / 500</span></div>
+      <button class="btn-send" id="send-btn" onclick="sendNote()" disabled>Fold & Send ♥</button>
+    `;
+    c.appendChild(box);
+    const ta = document.getElementById('note-text');
+    const cc = document.getElementById('char-count');
+    const sb = document.getElementById('send-btn');
+    ta.addEventListener('input', () => {
+      const n = ta.value.length;
+      cc.textContent = n + ' / 500';
+      sb.disabled = n < 1;
+      if (n > 500) { ta.value = ta.value.slice(0, 500); }
+    });
+    ta.focus();
+  } else {
+    const notes = ls('oc_notes', []);
+    if (notes.length === 0) {
+      c.innerHTML += `<div class="empty fade-in"><div class="empty-icon">✉️</div><div class="empty-title">No notes yet</div><div class="empty-sub">Be the first to leave a note.</div></div>`;
+      return;
+    }
+    [...notes].reverse().forEach((n, i) => {
+      const card = document.createElement('div');
+      card.className = `card ${n.from === 'me' ? 'card-accent-gold' : 'card-accent-rose'} fade-up`;
+      card.style.animationDelay = (i * 0.07) + 's';
+      card.innerHTML = `
+        <div class="note-meta">
+          <div class="note-avatar">${n.initials}</div>
+          <div>
+            <div class="note-who">${n.name}</div>
+            <div class="note-when">${n.date}</div>
+          </div>
+        </div>
+        <p class="note-body">${escHtml(n.message)}</p>
+      `;
+      c.appendChild(card);
+    });
+  }
+}
+
+function setNoteView(v) {
+  noteView = v;
+  renderTab('wall');
+}
+
+function sendNote() {
+  const ta = document.getElementById('note-text');
+  const msg = ta.value.trim();
+  if (!msg) return;
+  const notes = ls('oc_notes', []);
+  notes.push({
+    id: Date.now(),
+    message: msg,
+    from: 'me',
+    name: currentUser.name,
+    initials: currentUser.initials,
+    date: new Date().toISOString().slice(0, 10),
+  });
+  lsSet('oc_notes', notes);
+  toast('Your note was left ♥');
+  noteView = 'read';
+  renderTab('wall');
+}
+
+// ═══════════════════════════════════════════════════
+//  GALLERY
+// ═══════════════════════════════════════════════════
+function renderGallery(c) {
+  const media = ls('oc_gallery', []);
+  const grid = document.createElement('div');
+  grid.className = 'gallery-grid';
+
+  media.forEach((m, i) => {
+    const item = document.createElement('div');
+    item.className = 'gallery-item fade-up';
+    item.style.animationDelay = (i * 0.07) + 's';
+    item.onclick = () => openLightbox(m);
+    if (m.type === 'video') {
+      item.innerHTML = `<video src="${m.dataUrl}" muted playsinline></video><div class="gallery-caption">${escHtml(m.caption)}</div>`;
+    } else {
+      item.innerHTML = `<img src="${m.dataUrl}" alt="${escHtml(m.caption)}" loading="lazy"/><div class="gallery-caption">${escHtml(m.caption)}</div>`;
+    }
+    grid.appendChild(item);
+  });
+
+  // Add button
+  const add = document.createElement('button');
+  add.className = 'gallery-add';
+  add.innerHTML = `<span class="gallery-add-icon">📎</span><span class="gallery-add-label">Add Memory</span>`;
+  add.onclick = () => document.getElementById('gallery-file').click();
+  grid.appendChild(add);
+
+  c.appendChild(grid);
+}
+
+function handleGalleryFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const caption = (file.name.replace(/\.[^.]+$/, '') || 'Memory') ;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const media = ls('oc_gallery', []);
+    const type = file.type.startsWith('video') ? 'video' : 'photo';
+    media.push({ id: Date.now(), type, caption, dataUrl: e.target.result, remote: false });
+    lsSet('oc_gallery', media);
+    input.value = '';
+    toast('Memory saved ♥');
+    renderTab('gallery');
+  };
+  reader.readAsDataURL(file);
+}
+
+function openLightbox(m) {
+  const lb = document.createElement('div');
+  lb.className = 'lightbox';
+  lb.innerHTML = `
+    <div class="lightbox-inner">
+      ${m.type === 'video'
+        ? `<video src="${m.dataUrl}" controls autoplay style="width:100%;display:block;max-height:70vh"></video>`
+        : `<img src="${m.dataUrl}" alt="${escHtml(m.caption)}"/>`}
+      <div class="lightbox-bar">
+        <span class="lightbox-cap serif">${escHtml(m.caption)}</span>
+        <button class="lightbox-close" onclick="this.closest('.lightbox').remove()">✕</button>
+      </div>
+    </div>
+  `;
+  lb.onclick = e => { if (e.target === lb) lb.remove(); };
+  document.body.appendChild(lb);
+}
+
+// ═══════════════════════════════════════════════════
+//  SURPRISES
+// ═══════════════════════════════════════════════════
+const openedSurprises = new Set();
+
+function renderSurprise(c) {
+  const today = new Date().toISOString().slice(0, 10);
+  const items = ls('oc_surprises', []);
+
+  const intro = document.createElement('p');
+  intro.style.cssText = 'font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--muted);margin-bottom:24px;font-size:16px;line-height:1.6;';
+  intro.textContent = '"Letters written ahead of time, waiting for the right moment."';
+  c.appendChild(intro);
+
+  if (items.length === 0) {
+    const emp = document.createElement('div');
+    emp.className = 'empty fade-in';
+    emp.innerHTML = `<div class="empty-icon">🎁</div><div class="empty-title">No surprises yet</div><div class="empty-sub">Add a letter for her to open on a special day.</div>`;
+    c.appendChild(emp);
+  } else {
+    items.forEach((s, i) => {
+      const unlocked = s.unlockDate <= today;
+      const isOpen = openedSurprises.has(s.id);
+      const card = document.createElement('div');
+      card.className = `surprise-card${unlocked ? ' unlocked' : ''} fade-up`;
+      card.style.animationDelay = (i * 0.08) + 's';
+      card.id = 'sc-' + s.id;
+      card.innerHTML = `
+        <div class="surprise-top">
+          <span class="surprise-emoji">${s.emoji}</span>
+          <div class="surprise-info">
+            <div class="surprise-label serif">${escHtml(s.label)}</div>
+            <div class="surprise-date">${unlocked ? 'Available now ✓' : 'Opens ' + s.unlockDate}</div>
+          </div>
+          ${unlocked
+            ? `<button class="btn-open" onclick="toggleSurprise(${s.id})">${isOpen ? 'Close' : 'Open ♥'}</button>`
+            : `<span class="lock-icon">🔒</span>`}
+        </div>
+        ${isOpen && unlocked ? `<div class="surprise-body"><p class="surprise-msg serif">"${escHtml(s.message)}"</p></div>` : ''}
+      `;
+      c.appendChild(card);
+    });
+  }
+
+  // Add button
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn-upload fade-up';
+  addBtn.style.marginTop = '8px';
+  addBtn.innerHTML = `<span class="btn-upload-icon">✍️</span> Write a Surprise Letter`;
+  addBtn.onclick = () => openSurpriseModal();
+  c.appendChild(addBtn);
+}
+
+function toggleSurprise(id) {
+  if (openedSurprises.has(id)) {
+    openedSurprises.delete(id);
+  } else {
+    openedSurprises.add(id);
+    toast('♥ Opening…');
+  }
+  renderTab('surprise');
+}
+
+function openSurpriseModal() {
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('surprise-date-inp').value = today;
+  document.getElementById('surprise-label-inp').value = '';
+  document.getElementById('surprise-msg-inp').value = '';
+  selectedEmoji = '❤️';
+  document.querySelectorAll('.emoji-opt').forEach(b => {
+    b.classList.toggle('sel', b.dataset.emoji === '❤️');
+  });
+  document.getElementById('surprise-modal').classList.add('open');
+}
+
+function closeSurpriseModal(e) {
+  if (!e || e.target === document.getElementById('surprise-modal')) {
+    document.getElementById('surprise-modal').classList.remove('open');
+  }
+}
+
+function selectEmoji(btn) {
+  selectedEmoji = btn.dataset.emoji;
+  document.querySelectorAll('.emoji-opt').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function saveSurprise() {
+  const label = document.getElementById('surprise-label-inp').value.trim();
+  const msg   = document.getElementById('surprise-msg-inp').value.trim();
+  const date  = document.getElementById('surprise-date-inp').value;
+  if (!label || !msg || !date) { toast('Fill in all fields ♥'); return; }
+  const items = ls('oc_surprises', []);
+  items.push({ id: Date.now(), emoji: selectedEmoji, label, message: msg, unlockDate: date });
+  lsSet('oc_surprises', items);
+  closeSurpriseModal();
+  toast('Surprise letter saved ♥');
+  renderTab('surprise');
+}
+
+// ═══════════════════════════════════════════════════
+//  VOICE NOTES
+// ═══════════════════════════════════════════════════
+function renderVoice(c) {
+  const voices = ls('oc_voices', []);
+
+  const intro = document.createElement('p');
+  intro.style.cssText = 'font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--muted);margin-bottom:24px;font-size:16px;line-height:1.6;';
+  intro.textContent = '"Sometimes a voice carries what words alone cannot."';
+  c.appendChild(intro);
+
+  if (voices.length === 0) {
+    const emp = document.createElement('div');
+    emp.className = 'empty fade-in';
+    emp.innerHTML = `<div class="empty-icon">🎙️</div><div class="empty-title">No voice notes yet</div><div class="empty-sub">Upload an MP3 or M4A — your voice, any time.</div>`;
+    c.appendChild(emp);
+  } else {
+    voices.forEach((v, i) => {
+      const isPlaying = playingVoice === v.id;
+      const card = document.createElement('div');
+      card.className = `voice-card fade-up${isPlaying ? ' playing' : ''}`;
+      card.style.animationDelay = (i * 0.07) + 's';
+      card.id = 'vc-' + v.id;
+
+      // Build waveform bars
+      const bars = Array.from({length: 8}, () => {
+        const h = [4,8,14,10,16,6,12,9][Math.floor(Math.random()*8)];
+        return `<div class="wave-bar" style="height:${h}px"></div>`;
+      }).join('');
+
+      card.innerHTML = `
+        <button class="play-btn${isPlaying?' playing':''}" onclick="toggleVoice(${v.id},'${escAttr(v.dataUrl||'')}')">
+          ${isPlaying ? '⏸' : '▶'}
+        </button>
+        <div class="voice-info">
+          <div class="voice-label">${escHtml(v.label)}</div>
+          <div class="waveform">${bars}</div>
+          <div class="voice-meta">${escHtml(v.from)} · ${escHtml(v.date)}${v.duration ? ' · ' + v.duration : ''}</div>
+        </div>
+      `;
+      c.appendChild(card);
+    });
+  }
+
+  const upBtn = document.createElement('button');
+  upBtn.className = 'btn-upload fade-up';
+  upBtn.innerHTML = `<span class="btn-upload-icon">🎙️</span> Upload a Voice Note`;
+  upBtn.onclick = () => document.getElementById('voice-file').click();
+  c.appendChild(upBtn);
+}
+
+function toggleVoice(id, dataUrl) {
+  if (playingAudio) { playingAudio.pause(); playingAudio = null; }
+  if (playingVoice === id) {
+    playingVoice = null;
+    renderTab('voice');
+    return;
+  }
+  if (!dataUrl || dataUrl === 'null') {
+    toast('Demo note — upload a real audio file to play ♥');
+    return;
+  }
+  playingVoice = id;
+  playingAudio = new Audio(dataUrl);
+  playingAudio.play().catch(() => toast('Could not play audio'));
+  playingAudio.onended = () => { playingVoice = null; playingAudio = null; renderTab('voice'); };
+  renderTab('voice');
+}
+
+function handleVoiceFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const label = file.name.replace(/\.[^.]+$/, '');
+  const reader = new FileReader();
+  reader.onload = e => {
+    const voices = ls('oc_voices', []);
+    voices.push({
+      id: Date.now(),
+      label,
+      from: currentUser.name,
+      duration: '',
+      date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}),
+      dataUrl: e.target.result,
+    });
+    lsSet('oc_voices', voices);
+    input.value = '';
+    toast('Voice note saved ♥');
+    renderTab('voice');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ═══════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) {
+  return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+</script>
+
+<!-- PWA Service Worker -->
+<script>
+if ('serviceWorker' in navigator) {
+  const SW = `
+const CACHE = 'our-corner-v1';
+const ASSETS = [self.location.href];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+  ));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match(self.location.href)))
+  );
+});
+  `;
+  const blob = new Blob([SW], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl);
+}
+</script>
+</body>
+</html>
